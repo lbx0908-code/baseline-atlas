@@ -43,4 +43,6 @@ Python 3.11+、Node.js 18+。`PYTHON` 可覆盖 Python 命令。`ATLAS_DEPS` 指
 
 推送到 `main` 后，GitHub Actions 运行测试、构建五个平台的安装包，再调用 Gizlet 官方工作流发布开发版。工作流通过 GitHub OIDC 向 Gizlet 验证仓库身份。在 Actions 的 `release` 作业中可查看发布结果。
 
+Linux 发布任务用当前提交的游戏代码和素材组包。四个原生平台的运行程序保存在 `runtime-binaries/`，打包前通过 SHA-256 校验。修改 `src/native.c` 或 `scripts/native.sh` 后，在 Apple Silicon Mac 上重建这些程序，更新 `runtime-binaries/SHA256SUMS` 并提交。
+
 要发布正式版，在已通过测试的 `main` 提交上推送与 `gizlet.toml` 版本一致的标签，例如 `v0.3.2`。
