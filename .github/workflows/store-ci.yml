@@ -1,0 +1,67 @@
+name: Build and publish to Gizlet
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: store-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  packages:
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: gizlet/.github/.github/actions/version@latest
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run game tests
+        run: ./scripts/dev.sh test
+      - name: Fetch build dependencies
+        run: ./scripts/deps.sh
+      - name: Build the five Store packages
+        run: |
+          ./scripts/dev.sh package \
+            aarch64-unknown-linux-gnu \
+            aarch64-apple-darwin \
+            x86_64-apple-darwin \
+            x86_64-pc-windows-msvc \
+            wasm32-unknown-emscripten
+      - name: Exercise the packaged macOS game
+        run: |
+          mkdir -p "$RUNNER_TEMP/atlas-game" "$RUNNER_TEMP/atlas-save"
+          unzip -q dist/*-aarch64-apple-darwin-full.gzl -d "$RUNNER_TEMP/atlas-game"
+          GIZLET_APP_DIR="$RUNNER_TEMP/atlas-game" GIZLET_SAVE_DIR="$RUNNER_TEMP/atlas-save" \
+            "$RUNNER_TEMP/atlas-game/bin/baseline" --self-test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gizlet-packages
+          path: dist/*.gzl
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    needs: packages
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main'))
+    permissions:
+      contents: write
+      id-token: write
+    uses: gizlet/.github/.github/workflows/store-channels.yml@latest

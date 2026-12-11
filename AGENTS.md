@@ -1,0 +1,1 @@
+Keep the Simplified Chinese game, native runtime and browser player in sync by editing the shared sources under src/. Change scoring and progression in game.js, not in a platform wrapper. Test the nine-minute decision and every character's save isolation before packaging. Keep real-world rules distinct from the tour's fictional ranking and timed format.

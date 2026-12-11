@@ -1,0 +1,58 @@
+id = "games.baseline.atlas"
+name = "Baseline Atlas"
+version = "0.3.2"
+kind = "app"
+category = "game"
+subcategories = ["sports", "arcade"]
+description = "Learn to read a tennis bounce, build a career from qualifying and lift four city trophies. Choose from 36 original players with separate records. In-game text is Simplified Chinese."
+color = "#18346C"
+runtime = 1
+icon = "store/icon.png"
+cover = "store/cover.png"
+screenshots = ["store/rally.png", "store/players.png", "store/fashion.png", "store/report.png", "store/shop.png", "store/tour.png"]
+
+[names]
+zh-CN = "网球世界巡回"
+[descriptions]
+zh-CN = "在草地上抢低球，在红土上拉上旋。从36位原创球员中选择一位，完成训练，在资格赛赚积分，再向四座城市奖杯发起挑战。"
+[about]
+en = "store/about.en.md"
+zh-CN = "store/about.zh-CN.md"
+
+[[controls]]
+button = "dpad"
+action = "Navigate, aim left or right, move forward or back"
+actions = { zh-CN = "选择菜单，左右调整角度，上下调整站位" }
+[[controls]]
+button = "a"
+action = "Confirm, hold to charge, release to hit"
+actions = { zh-CN = "确认，按住蓄力，松开击球" }
+[[controls]]
+button = "b"
+action = "Back in menus, cycle flat, topspin and slice on court"
+actions = { zh-CN = "菜单返回，场上切换平击、上旋和切削" }
+[[controls]]
+button = "start"
+action = "Pause the match"
+actions = { zh-CN = "暂停比赛" }
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/baseline"
+[[packages]]
+target = "aarch64-apple-darwin"
+tier = "full"
+entry = "bin/baseline"
+[[packages]]
+target = "x86_64-apple-darwin"
+tier = "full"
+entry = "bin/baseline"
+[[packages]]
+target = "x86_64-pc-windows-msvc"
+tier = "full"
+entry = "bin/baseline.exe"
+[[packages]]
+target = "wasm32-unknown-emscripten"
+tier = "full"
+entry = "index.html"
